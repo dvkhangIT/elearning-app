@@ -40,13 +40,11 @@ import {
 const CourseManage = ({ courses }: { courses: ICourse[] }) => {
   const handleDeleteCourse = (slug: string) => {
     Swal.fire({
-      title: "Are you sure?",
-      text: "You won't be able to revert this!",
+      title: "Bạn có muốn xóa khóa học không?",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Yes, delete it!",
+      confirmButtonText: "Xóa",
+      cancelButtonText: "Hủy",
     }).then(async (result) => {
       await updateCourse({
         slug,
@@ -61,32 +59,30 @@ const CourseManage = ({ courses }: { courses: ICourse[] }) => {
   };
   const handleChangeStatus = async (slug: string, status: ECourseStatus) => {
     const result = await Swal.fire({
-      title: "Are you sure?",
-      text: "Do you want to change this course status?",
+      title: "Bạn có chắc muốn đổi trạng thái không?",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
-      confirmButtonText: "Yes, update it!",
-      cancelButtonText: "Cancel",
+      confirmButtonText: "Cập nhật",
+      cancelButtonText: "Hủy",
     });
     if (!result.isConfirmed) return;
     try {
-      const newStatus =
-        status === ECourseStatus.PENDING
-          ? ECourseStatus.APPROVED
-          : ECourseStatus.PENDING;
-
       const response = await updateCourse({
         slug,
         updateData: {
-          status: newStatus,
+          status:
+            status === ECourseStatus.PENDING
+              ? ECourseStatus.APPROVED
+              : ECourseStatus.PENDING,
           _destroy: false,
         },
         path: "/manage/course",
       });
 
       if (response?.success) {
+        router.push(`${pathname}?${createQueryString("status", "")}`);
         toast.success("Cập nhật trạng thái thành công!");
       } else {
         toast.error(response?.message || "Cập nhật trạng thái thất bại!");
@@ -99,8 +95,6 @@ const CourseManage = ({ courses }: { courses: ICourse[] }) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  // Get a new searchParams string by merging the current
-  // searchParams with a provided key/value pair
   const createQueryString = useCallback(
     (name: string, value: string) => {
       const params = new URLSearchParams(searchParams.toString());

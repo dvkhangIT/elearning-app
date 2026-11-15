@@ -5,6 +5,7 @@ import {
   TGetAllCourseParams,
   TUpdateCourseParams,
 } from "@/app/types";
+import { ECourseStatus } from "@/app/types/enums";
 import Course, { ICourse } from "@/database/course.model";
 import Lecture from "@/database/lecture.model";
 import Lesson from "@/database/lesson.model";
@@ -21,7 +22,7 @@ export async function getCourseBySlug({
     connectionToDatabase();
 
     const findCourse = await Course.findOne({ slug })
-      .select("_id slug lectures")
+      // .select("_id slug lectures")
       .populate({
         path: "lectures",
         model: Lecture,
@@ -56,6 +57,27 @@ export async function getAllCourse(
     if (status) {
       query.status = status;
     }
+    const courses = await Course.find(query)
+      .skip(skip)
+      .limit(limit)
+      .sort({ created_at: -1 });
+    return courses;
+  } catch (error) {
+    console.log(`🚀 ~ getAllCourse ~ error:`, error);
+  }
+}
+export async function getAllCoursePublic(
+  params: TGetAllCourseParams,
+): Promise<ICourse[] | undefined> {
+  try {
+    connectionToDatabase();
+    const { page = 1, limit = 10, search } = params;
+    const skip = (page - 1) * limit;
+    const query: FilterQuery<typeof Course> = {};
+    if (search) {
+      query.$or = [{ title: { $regex: search, $options: "i" } }];
+    }
+    query.status = ECourseStatus.APPROVED;
     const courses = await Course.find(query)
       .skip(skip)
       .limit(limit)

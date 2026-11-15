@@ -90,7 +90,7 @@ export const commonClassName = {
   action:
     "size-8 rounded-md border flex items-center justify-center p-2 bg-gray-100 text-gray-500 hover:bg-white dark:bg-transparent borderDarkMode dark:hover:bg-grayDarkest",
   paginationButton:
-    "size-10 rounded borderDarkMode bgDarkMode border flex items-center justify-center hover:border-primary hover:text-primary transition-all",
+    "size-10 rounded borderDarkMode bgDarkMode border flex items-center justify-center hover:border-primary hover:text-primary transition-all p-2.5",
   btnPrimary:
     "flex items-center justify-center mt-10 text-white bg-primary w-full h-12 rounded-lg font-semibold button-primary",
 };

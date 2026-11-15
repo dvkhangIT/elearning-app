@@ -14,8 +14,8 @@ const page = async ({
   const courses = await getAllCourse({
     page: searchParams.page || 1,
     limit: 10,
-    search: searchParams.search || "",
-    status: searchParams.status || ECourseStatus.APPROVED,
+    search: searchParams.search,
+    status: searchParams.status,
   });
   return (
     <>

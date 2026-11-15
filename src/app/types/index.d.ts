@@ -83,8 +83,8 @@ export type TCreateHistoryParams = {
   path: string;
 };
 export type TGetAllCourseParams = {
-  page: number;
-  limit: number;
-  search: string;
-  status: string;
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: string;
 };

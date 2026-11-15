@@ -20,6 +20,7 @@ const page = async ({ params }: { params: { slug: string } }) => {
   });
   if (!data) return null;
   if (data.status !== ECourseStatus.APPROVED) return <PageNotFound />;
+  const lectures = data.lectures || [];
   const videoId = data.intro_url?.split("v=")[1];
   return (
     <div className="grid lg:grid-cols-[2fr,1fr] gap-10 min-h-screen">

@@ -7,12 +7,14 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-  Button,
 } from "@/components/ui";
 import { courseLevelTitle } from "@/constants";
 import { getCourseBySlug } from "@/lib/actions/course.action";
+import { getUserInfo } from "@/lib/actions/user.action";
+import { auth } from "@clerk/nextjs/server";
 import Image from "next/image";
 import React from "react";
+import ButtonEnroll from "./ButtonEnroll";
 
 const page = async ({ params }: { params: { slug: string } }) => {
   const data = await getCourseBySlug({
@@ -21,6 +23,8 @@ const page = async ({ params }: { params: { slug: string } }) => {
   if (!data) return null;
   if (data.status !== ECourseStatus.APPROVED) return <PageNotFound />;
   const lectures = data.lectures || [];
+  const { userId } = auth();
+  const findUser = await getUserInfo({ userId: userId || "" });
   const videoId = data.intro_url?.split("v=")[1];
   return (
     <div className="grid lg:grid-cols-[2fr,1fr] gap-10 min-h-screen">
@@ -133,13 +137,13 @@ const page = async ({ params }: { params: { slug: string } }) => {
         </BoxSection>
       </div>
       <div>
-        <div className="bg-white rounded-lg p-5">
+        <div className="bg-white rounded-lg p-5 dark:bg-grayDarker">
           <div className="flex items-center gap-2 mb-3">
             <strong className="text-primary font-bold text-lg">
-              {data.price}
+              {data.price.toLocaleString("vi-VN")}
             </strong>
             <span className="text-slate-400 line-through text-sm">
-              {data.sale_price}
+              {data.sale_price.toLocaleString("vi-VN")}
             </span>
             <span className="inline-block ml-auto px-3 py-1 rounded-lg bg-primary text-primary bg-opacity-10 font-semibold text-sm">
               {Math.floor((data.price / data.sale_price) * 100)}%
@@ -164,9 +168,11 @@ const page = async ({ params }: { params: { slug: string } }) => {
               <span>Tài liệu kèm theo</span>
             </li>
           </ul>
-          <Button variant="primary" className="w-full">
-            Mua khóa học
-          </Button>
+          <ButtonEnroll
+            user={findUser ? JSON.parse(JSON.stringify(findUser)) : null}
+            courseId={JSON.parse(JSON.stringify(data._id))}
+            amount={data.price}
+          />
         </div>
       </div>
     </div>
@@ -181,7 +187,7 @@ function BoxInfo({
 }) {
   return (
     <>
-      <div className="bg-white rounded-lg p-5">
+      <div className="dark:bg-grayDarker bg-white rounded-lg p-5">
         <h4 className="text-sm text-slate-400 font-normal">{title}</h4>
         <h3 className="font-bold">{children}</h3>
       </div>

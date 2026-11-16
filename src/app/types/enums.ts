@@ -23,4 +23,16 @@ enum ELessonType {
   TEXT = "TEXT",
   QUIZ = "QUIZ",
 }
-export { EUserStatus, EUserRole, ECourseLevel, ECourseStatus, ELessonType };
+enum EOrderStatus {
+  PENDING = "PENDING",
+  COMPLETED = "COMPLETED",
+  CANCELED = "CANCELED",
+}
+export {
+  ECourseLevel,
+  ECourseStatus,
+  ELessonType,
+  EOrderStatus,
+  EUserRole,
+  EUserStatus,
+};

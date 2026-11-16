@@ -88,3 +88,12 @@ export type TGetAllCourseParams = {
   search?: string;
   status?: string;
 };
+export type TCreateOrderParams = {
+  code: string;
+  course: string;
+  user: string;
+  total?: number;
+  amount?: number;
+  discount?: number;
+  coupon?: number;
+};

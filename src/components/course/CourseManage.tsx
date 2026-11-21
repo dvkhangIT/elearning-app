@@ -1,16 +1,16 @@
 "use client";
 import { ECourseStatus } from "@/app/types/enums";
-import { cn } from "@/app/utils/common";
 import { commonClassName, courseStatus } from "@/constants";
 import { ICourse } from "@/database/course.model";
+import useQueryString from "@/hooks/useQueryString";
 import { updateCourse } from "@/lib/actions/course.action";
 import { debounce } from "lodash";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
+import { StatusBadge } from "../common";
 import Heading from "../common/Heading";
 import {
   IconDelete,
@@ -92,17 +92,9 @@ const CourseManage = ({ courses }: { courses: ICourse[] }) => {
       toast.error("Có lỗi xảy ra khi cập nhật!");
     }
   };
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const createQueryString = useCallback(
-    (name: string, value: string) => {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set(name, value);
-      return params.toString();
-    },
-    [searchParams],
-  );
+  // const router = useRouter();
+  // const pathname = usePathname();
+  const { createQueryString, router, pathname } = useQueryString();
   const handelSearchCourse = debounce(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       router.push(`${pathname}?${createQueryString("search", e.target.value)}`);
@@ -216,18 +208,12 @@ const CourseManage = ({ courses }: { courses: ICourse[] }) => {
                     </span>
                   </TableCell>
                   <TableCell>
-                    <button
-                      type="button"
+                    <StatusBadge
+                      item={courseStatusItem}
                       onClick={() =>
                         handleChangeStatus(course.slug, course.status)
                       }
-                      className={cn(
-                        commonClassName.status,
-                        courseStatusItem?.className,
-                      )}
-                    >
-                      {courseStatusItem?.title}
-                    </button>
+                    ></StatusBadge>
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-3">

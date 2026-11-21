@@ -2,7 +2,7 @@ import { EOrderStatus } from "@/app/types/enums";
 import { Document, model, models, Schema } from "mongoose";
 
 export interface IOrder extends Document {
-  _id: string;
+  // _id: string;
   code: string;
   course: Schema.Types.ObjectId;
   user: Schema.Types.ObjectId;

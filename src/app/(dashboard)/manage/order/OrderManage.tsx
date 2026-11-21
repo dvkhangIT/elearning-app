@@ -1,0 +1,172 @@
+"use client";
+import { EOrderStatus } from "@/app/types/enums";
+import { cn } from "@/app/utils/common";
+import { StatusBadge } from "@/components/common";
+import Heading from "@/components/common/Heading";
+import { IconCheck, IconClose } from "@/components/icons";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { commonClassName, orderStatus } from "@/constants";
+import useQueryString from "@/hooks/useQueryString";
+import { debounce } from "lodash";
+import Swal from "sweetalert2";
+
+interface IOrderManageProps {
+  code: string;
+  course: {
+    title: string;
+  };
+  user: {
+    name: string;
+  };
+  total: number;
+  amount: number;
+  discount: number;
+  status: EOrderStatus;
+}
+const OrderManage = ({ orders = [] }: { orders: IOrderManageProps[] }) => {
+  const handelOrderCancel = () => {
+    Swal.fire({
+      title: "Bạn có muốn hủy đơn hàng không?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Đồng ý",
+      cancelButtonText: "Thoát",
+    }).then(async (result) => {});
+  };
+  const handelOrderComplete = () => {};
+  const { createQueryString, router, pathname } = useQueryString();
+  const handelSearchOrder = debounce(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      router.push(`${pathname}?${createQueryString("search", e.target.value)}`);
+    },
+    500,
+  );
+  const handelSelectStatus = (status: EOrderStatus) => {
+    router.push(`${pathname}?${createQueryString("status", status)}`);
+  };
+  return (
+    <>
+      <div className="flex lg:items-center justify-between mb-10 lg:flex-row gap-5">
+        <Heading className="mb-10">Quản lý đơn hàng</Heading>
+        <div className="flex gap-3">
+          <div className="w-full lg:w-[300px]">
+            <Input
+              placeholder="Tìm kiếm đơn hàng..."
+              onChange={handelSearchOrder}
+            ></Input>
+          </div>
+          <Select
+            onValueChange={(value) => handelSelectStatus(value as EOrderStatus)}
+          >
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Chọn trạng thái" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {orderStatus.map((status) => (
+                  <SelectItem key={status.value} value={status.value}>
+                    {status.title}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <Table className="table-responsive">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Mã đơn hàng</TableHead>
+            <TableHead>Khóa học</TableHead>
+            <TableHead>Thành viên</TableHead>
+            <TableHead>Số tiền</TableHead>
+            <TableHead>Mã giảm giá</TableHead>
+            <TableHead>Trạng thái</TableHead>
+            <TableHead>Hành động</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {orders.length > 0 &&
+            orders.map((order) => {
+              const orderStatusItem = orderStatus.find(
+                (item) => item.value === order.status,
+              );
+              return (
+                <TableRow key={order.code}>
+                  <TableCell>
+                    <strong>{order.code}</strong>
+                  </TableCell>
+                  <TableCell>{order.course.title}</TableCell>
+                  <TableCell>{order.user.name}</TableCell>
+                  <TableCell>
+                    <div className="flex gap-2 flex-col">
+                      <span>
+                        {order.amount.toLocaleString("us-US")}
+                        {order.discount > 0 && <span>{order.discount}</span>}
+                      </span>
+                      <strong
+                        className={cn(
+                          orderStatusItem?.className,
+                          "bg-transparent",
+                        )}
+                      >
+                        {order.total.toLocaleString("us-US")}
+                      </strong>
+                    </div>
+                  </TableCell>
+                  <TableCell></TableCell>
+                  <TableCell>
+                    <StatusBadge item={orderStatusItem}></StatusBadge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-3">
+                      <button
+                        type="button"
+                        className={commonClassName.action}
+                        onClick={handelOrderComplete}
+                      >
+                        <IconCheck />
+                      </button>
+                      <button
+                        type="button"
+                        className={commonClassName.action}
+                        onClick={handelOrderCancel}
+                      >
+                        <IconClose />
+                      </button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+        </TableBody>
+      </Table>
+      {/* <div className="flex justify-end gap-3 mt-5">
+        <button>
+          <IconLeftArrow />
+        </button>
+        <button>
+          <IconRightArrow />
+        </button>
+      </div> */}
+    </>
+  );
+};
+
+export default OrderManage;

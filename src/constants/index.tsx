@@ -1,5 +1,5 @@
 import { TMenuItem } from "@/app/types";
-import { ECourseLevel, ECourseStatus } from "@/app/types/enums";
+import { ECourseLevel, ECourseStatus, EOrderStatus } from "@/app/types/enums";
 import {
   IconComment,
   IconExplore,
@@ -39,6 +39,27 @@ export const menuItems: TMenuItem[] = [
     url: "/manage/comment",
     title: "Quản lý bình luận",
     icon: <IconComment className="size-5" />,
+  },
+];
+export const orderStatus: {
+  title: string;
+  value: EOrderStatus;
+  className?: string;
+}[] = [
+  {
+    title: "Đã duyệt",
+    value: EOrderStatus.COMPLETED,
+    className: "text-green-500 bg-green-500",
+  },
+  {
+    title: "Chờ duyệt",
+    value: EOrderStatus.PENDING,
+    className: "text-orange-500 bg-orange-500",
+  },
+  {
+    title: "Từ chối",
+    value: EOrderStatus.CANCELED,
+    className: "text-red-500 bg-red-500",
   },
 ];
 export const courseStatus: {

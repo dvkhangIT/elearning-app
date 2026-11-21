@@ -26,7 +26,6 @@ const ButtonEnroll = ({
       total: amount,
       amount: amount,
     });
-    console.log(newOrder);
   };
 
   return (

@@ -23,10 +23,13 @@ import {
 } from "@/components/ui/table";
 import { commonClassName, orderStatus } from "@/constants";
 import useQueryString from "@/hooks/useQueryString";
+import { updateOrder } from "@/lib/actions/order.action";
 import { debounce } from "lodash";
+import { toast } from "react-toastify";
 import Swal from "sweetalert2";
 
 interface IOrderManageProps {
+  _id: string;
   code: string;
   course: {
     title: string;
@@ -40,16 +43,33 @@ interface IOrderManageProps {
   status: EOrderStatus;
 }
 const OrderManage = ({ orders = [] }: { orders: IOrderManageProps[] }) => {
-  const handelOrderCancel = () => {
-    Swal.fire({
-      title: "Bạn có muốn hủy đơn hàng không?",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: "Đồng ý",
-      cancelButtonText: "Thoát",
-    }).then(async (result) => {});
+  const handelUpdateOrder = async ({
+    orderId,
+    status,
+  }: {
+    orderId: string;
+    status: EOrderStatus;
+  }) => {
+    if (status === EOrderStatus.CANCELED) {
+      Swal.fire({
+        title: "Bạn có muốn hủy đơn hàng không?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Đồng ý",
+        cancelButtonText: "Thoát",
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+          await updateOrder({ orderId, status });
+        }
+      });
+    }
+    if (status === EOrderStatus.COMPLETED) {
+      const res = await updateOrder({ orderId, status });
+      if (res?.success) {
+        toast.success("Cập nhật đơn hàng thành công!");
+      }
+    }
   };
-  const handelOrderComplete = () => {};
   const { createQueryString, router, pathname } = useQueryString();
   const handelSearchOrder = debounce(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -135,22 +155,36 @@ const OrderManage = ({ orders = [] }: { orders: IOrderManageProps[] }) => {
                     <StatusBadge item={orderStatusItem}></StatusBadge>
                   </TableCell>
                   <TableCell>
-                    <div className="flex gap-3">
-                      <button
-                        type="button"
-                        className={commonClassName.action}
-                        onClick={handelOrderComplete}
-                      >
-                        <IconCheck />
-                      </button>
-                      <button
-                        type="button"
-                        className={commonClassName.action}
-                        onClick={handelOrderCancel}
-                      >
-                        <IconClose />
-                      </button>
-                    </div>
+                    {order.status !== EOrderStatus.CANCELED && (
+                      <div className="flex gap-3">
+                        {order.status === EOrderStatus.PENDING && (
+                          <button
+                            type="button"
+                            className={commonClassName.action}
+                            onClick={() =>
+                              handelUpdateOrder({
+                                orderId: order._id,
+                                status: EOrderStatus.COMPLETED,
+                              })
+                            }
+                          >
+                            <IconCheck />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className={commonClassName.action}
+                          onClick={() =>
+                            handelUpdateOrder({
+                              orderId: order._id,
+                              status: EOrderStatus.CANCELED,
+                            })
+                          }
+                        >
+                          <IconClose />
+                        </button>
+                      </div>
+                    )}
                   </TableCell>
                 </TableRow>
               );

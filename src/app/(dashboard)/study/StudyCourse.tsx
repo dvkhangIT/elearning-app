@@ -11,8 +11,9 @@ const StudyCourse = ({
 }) => {
   if (!courses || courses.length <= 0) return null;
   const lastLesson =
-    JSON.parse(localStorage.getItem(lastLessonKey) || "[]") || [];
-
+    typeof window !== "undefined"
+      ? JSON.parse(localStorage.getItem(lastLessonKey) || "[]")
+      : [];
   return (
     <CourseGrid>
       {courses &&

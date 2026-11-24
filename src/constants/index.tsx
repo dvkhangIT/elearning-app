@@ -1,5 +1,10 @@
 import { TMenuItem } from "@/app/types";
-import { ECourseLevel, ECourseStatus, EOrderStatus } from "@/app/types/enums";
+import {
+  ECouponType,
+  ECourseLevel,
+  ECourseStatus,
+  EOrderStatus,
+} from "@/app/types/enums";
 import {
   IconComment,
   IconExplore,
@@ -8,6 +13,7 @@ import {
   IconStudy,
   IconUsers,
 } from "@/components/icons";
+import IconCoupon from "@/components/icons/IconCoupon";
 
 export const menuItems: TMenuItem[] = [
   {
@@ -34,6 +40,11 @@ export const menuItems: TMenuItem[] = [
     url: "/manage/order",
     title: "Quản lý đơn hàng",
     icon: <IconOrder className="size-5" />,
+  },
+  {
+    url: "/manage/coupon",
+    title: "Quản lý coupon",
+    icon: <IconCoupon className="size-5" />,
   },
   {
     url: "/manage/comment",
@@ -153,3 +164,16 @@ export const editorOptions = (field: any, theme: any) => ({
   },
 });
 export const lastLessonKey = "lastLesson";
+export const couponTypes: {
+  title: string;
+  value: ECouponType;
+}[] = [
+  {
+    title: "Phần trăm (%)",
+    value: ECouponType.PERCENT,
+  },
+  {
+    title: "Giá trị (vnđ)",
+    value: ECouponType.AMOUNT,
+  },
+];

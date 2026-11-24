@@ -1,7 +1,6 @@
 import PageNotFound from "@/app/not-found";
 import { ECourseStatus } from "@/app/types/enums";
-import { IconPlay, IconStudy } from "@/components/icons";
-import IconUsers from "@/components/icons/IconUsers";
+import LessonItem from "@/components/lesson/LessonItem";
 import {
   Accordion,
   AccordionContent,
@@ -9,12 +8,14 @@ import {
   AccordionTrigger,
 } from "@/components/ui";
 import { courseLevelTitle } from "@/constants";
+import { ILesson } from "@/database/lesson.model";
 import { getCourseBySlug } from "@/lib/actions/course.action";
 import { getUserInfo } from "@/lib/actions/user.action";
 import { auth } from "@clerk/nextjs/server";
 import Image from "next/image";
 import React from "react";
-import ButtonEnroll from "./ButtonEnroll";
+import AlreadyEnroll from "./AlreadyEnroll";
+import CourseWidget from "./CourseWidget";
 
 const page = async ({ params }: { params: { slug: string } }) => {
   const data = await getCourseBySlug({
@@ -25,6 +26,7 @@ const page = async ({ params }: { params: { slug: string } }) => {
   const lectures = data.lectures || [];
   const { userId } = auth();
   const findUser = await getUserInfo({ userId: userId || "" });
+  const userCourses = findUser?.courses.map((c) => c.toString());
   const videoId = data.intro_url?.split("v=")[1];
   return (
     <div className="grid lg:grid-cols-[2fr,1fr] gap-10 min-h-screen">
@@ -64,6 +66,33 @@ const page = async ({ params }: { params: { slug: string } }) => {
             <BoxInfo title="Lượt xem">{data.views.toLocaleString()}</BoxInfo>
             <BoxInfo title="Trình độ">{courseLevelTitle[data.level]}</BoxInfo>
             <BoxInfo title="Thời lượng">100</BoxInfo>
+          </div>
+        </BoxSection>
+        <BoxSection title="Bài học">
+          <div className="leading-normal mb-10">
+            {lectures.map((lecture: any) => (
+              <Accordion collapsible type="single" key={lecture._id}>
+                <AccordionItem value={lecture._id.toString()}>
+                  <AccordionTrigger className="mt-5">
+                    <div className="flex gap-3 items-center w-full justify-between pr-5">
+                      <div className="line-clamp-1">{lecture.title}</div>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className=" !bg-transparent border-none p-0">
+                    <div className="flex flex-col gap-5 mt-5">
+                      {lecture.lessons.map((lesson: ILesson) => (
+                        <LessonItem
+                          key={lesson._id}
+                          lesson={
+                            lesson ? JSON.parse(JSON.stringify(lesson)) : {}
+                          }
+                        ></LessonItem>
+                      ))}
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            ))}
           </div>
         </BoxSection>
         <BoxSection title="Yêu cầu">
@@ -137,43 +166,14 @@ const page = async ({ params }: { params: { slug: string } }) => {
         </BoxSection>
       </div>
       <div>
-        <div className="bg-white rounded-lg p-5 dark:bg-grayDarker">
-          <div className="flex items-center gap-2 mb-3">
-            <strong className="text-primary font-bold text-lg">
-              {data.price.toLocaleString("vi-VN")}
-            </strong>
-            <span className="text-slate-400 line-through text-sm">
-              {data.sale_price.toLocaleString("vi-VN")}
-            </span>
-            <span className="inline-block ml-auto px-3 py-1 rounded-lg bg-primary text-primary bg-opacity-10 font-semibold text-sm">
-              {Math.floor((data.price / data.sale_price) * 100)}%
-            </span>
-          </div>
-          <h3 className="font-bold mb-2 text-sm">Khóa học bao gồm:</h3>
-          <ul className="mb-5 flex flex-col gap-3 text-sm text-slate-500">
-            <li className="flex items-center gap-2">
-              <IconPlay className="size-4" />
-              <span>30h học</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <IconPlay className="size-4" />
-              <span>Video full HD</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <IconUsers className="size-4" />
-              <span>Có nhóm hỗ trợ</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <IconStudy className="size-4" />
-              <span>Tài liệu kèm theo</span>
-            </li>
-          </ul>
-          <ButtonEnroll
-            user={findUser ? JSON.parse(JSON.stringify(findUser)) : null}
-            courseId={JSON.parse(JSON.stringify(data._id))}
-            amount={data.price}
-          />
-        </div>
+        {userCourses?.includes(data._id.toString()) ? (
+          <AlreadyEnroll></AlreadyEnroll>
+        ) : (
+          <CourseWidget
+            data={data ? JSON.parse(JSON.stringify(data)) : null}
+            findUser={findUser ? JSON.parse(JSON.stringify(findUser)) : null}
+          ></CourseWidget>
+        )}
       </div>
     </div>
   );

@@ -32,6 +32,9 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
+      date-fns:
+        specifier: 3.6.0
+        version: 3.6.0
       lodash:
         specifier: ^4.18.1
         version: 4.18.1

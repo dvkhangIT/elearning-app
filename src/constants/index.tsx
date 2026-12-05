@@ -118,7 +118,7 @@ export const courseLevelTitle: Record<ECourseLevel, string> = {
 };
 export const commonClassName = {
   status:
-    "bg-opacity-10 bg-current border border-current rounded-md font-medium px-3 py-1 text-sm whitespace-nowrap",
+    "bg-opacity-10 border border-current rounded-md font-medium px-3 bg-transparent py-1 text-sm whitespace-nowrap",
   action:
     "size-8 rounded-md border flex items-center justify-center p-2 bg-gray-100 text-gray-500 hover:bg-white dark:bg-transparent borderDarkMode dark:hover:bg-grayDarkest",
   paginationButton:

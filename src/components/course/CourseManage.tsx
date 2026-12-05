@@ -10,7 +10,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
-import { StatusBadge } from "../common";
+import { StatusBadge, TableAction } from "../common";
 import BouncedLink from "../common/BouncedLink";
 import Heading from "../common/Heading";
 import {
@@ -38,6 +38,7 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
+import TableActionItem from "../common/TableActionItem";
 const CourseManage = ({ courses }: { courses: ICourse[] }) => {
   const handleDeleteCourse = (slug: string) => {
     Swal.fire({
@@ -47,15 +48,17 @@ const CourseManage = ({ courses }: { courses: ICourse[] }) => {
       confirmButtonText: "Xóa",
       cancelButtonText: "Hủy",
     }).then(async (result) => {
-      await updateCourse({
-        slug,
-        updateData: {
-          status: ECourseStatus.PENDING,
-          _destroy: true,
-        },
-        path: "/manage/course",
-      });
-      if (result.isConfirmed) toast.success("Xóa khóa học thành công!");
+      if (result.isConfirmed) {
+        await updateCourse({
+          slug,
+          updateData: {
+            status: ECourseStatus.PENDING,
+            _destroy: true,
+          },
+          path: "/manage/course",
+        });
+        toast.success("Xóa khóa học thành công!");
+      }
     });
   };
   const handleChangeStatus = async (slug: string, status: ECourseStatus) => {
@@ -199,34 +202,27 @@ const CourseManage = ({ courses }: { courses: ICourse[] }) => {
                     ></StatusBadge>
                   </TableCell>
                   <TableCell>
-                    <div className="flex gap-3">
-                      <Link
-                        href={`/manage/course/update-content?slug=${course.slug}`}
-                        className={commonClassName.action}
-                      >
-                        <IconStudy />
-                      </Link>
-                      <Link
+                    <TableAction>
+                      <TableActionItem
+                        type="study"
                         target="_blank"
-                        href={`/course/${course.slug}`}
-                        className={commonClassName.action}
-                      >
-                        <IconEye />
-                      </Link>
-                      <Link
+                        url={`/manage/course/update-content?slug=${course.slug}`}
+                      ></TableActionItem>
+                      <TableActionItem
+                        type="view"
                         target="_blank"
-                        href={`/manage/course/update?slug=${course.slug}`}
-                        className={commonClassName.action}
-                      >
-                        <IconEdit />
-                      </Link>
-                      <button
+                        url={`/course/${course.slug}`}
+                      ></TableActionItem>
+                      <TableActionItem
+                        type="edit"
+                        target="_blank"
+                        url={`/manage/course/update?slug=${course.slug}`}
+                      ></TableActionItem>
+                      <TableActionItem
                         onClick={() => handleDeleteCourse(course.slug)}
-                        className={commonClassName.action}
-                      >
-                        <IconDelete />
-                      </button>
-                    </div>
+                        type="delete"
+                      ></TableActionItem>
+                    </TableAction>
                   </TableCell>
                 </TableRow>
               );

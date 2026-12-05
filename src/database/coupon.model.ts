@@ -6,6 +6,7 @@ export interface ICoupon extends Document {
   active: boolean;
   start_date: Date;
   end_date: Date;
+  used: Number;
   limit: number;
   courses: Schema.Types.ObjectId[];
   type: ECouponType;
@@ -36,6 +37,11 @@ const couponSchema = new Schema<ICoupon>({
   },
   limit: {
     type: Number,
+    default: 0,
+  },
+  used: {
+    type: Number,
+    default: 0,
   },
   courses: [
     {
@@ -47,6 +53,9 @@ const couponSchema = new Schema<ICoupon>({
     type: String,
     enum: Object.values(ECouponType),
     default: ECouponType.PERCENT,
+  },
+  value: {
+    type: Number,
   },
   created_at: {
     type: Date,

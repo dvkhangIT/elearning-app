@@ -1,8 +1,4 @@
 "use client";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-
 import { ECouponType } from "@/app/types/enums";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -24,8 +20,15 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { couponTypes } from "@/constants";
+import { createCoupon } from "@/lib/actions/coupon.action";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarIcon } from "@radix-ui/react-icons";
+import { format } from "date-fns";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "react-toastify";
+import { z } from "zod";
 const formSchema = z.object({
   title: z.string({
     message: "Tiêu đề không được để trống",
@@ -41,7 +44,7 @@ const formSchema = z.object({
   active: z.boolean().optional(),
   value: z.number().optional(),
   type: z.string().optional(),
-  courses: z.array(z.string()),
+  courses: z.array(z.string()).optional(),
   limit: z.number().optional(),
 });
 const NewCouponForm = () => {
@@ -54,10 +57,20 @@ const NewCouponForm = () => {
       // limit: 0,
     },
   });
-
-  async function onSubmit(values: z.infer<typeof formSchema>) {}
+  const router = useRouter();
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    try {
+      const newCoupon = await createCoupon(values);
+      console.log(newCoupon);
+      if (newCoupon.code) {
+        toast.success("Tạo mã giảm giá thành công");
+        router.push("/manage/coupon");
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }
   const couponTypeWatch = form.watch("type");
-  console.log(couponTypeWatch);
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} autoComplete="off">
@@ -105,7 +118,13 @@ const NewCouponForm = () => {
                     <PopoverTrigger asChild>
                       <Button variant={"outline"} className="w-full">
                         <CalendarIcon className="mr-2 h-4 w-4" />
-                        <span>Pick a date</span>
+                        <span>
+                          {startDate ? (
+                            format(startDate, "dd/MM/yyyy")
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                        </span>
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
@@ -133,7 +152,13 @@ const NewCouponForm = () => {
                     <PopoverTrigger asChild>
                       <Button variant={"outline"} className="w-full">
                         <CalendarIcon className="mr-2 h-4 w-4" />
-                        <span>Pick a date</span>
+                        <span>
+                          {endDate ? (
+                            format(endDate, "dd/MM/yyyy")
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                        </span>
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
@@ -245,7 +270,11 @@ const NewCouponForm = () => {
             )}
           />
         </div>
-        <Button variant="primary" className="w-[150px] ml-auto flex">
+        <Button
+          type="submit"
+          variant="primary"
+          className="w-[150px] ml-auto flex"
+        >
           Tạo mã
         </Button>
       </form>
